@@ -2,7 +2,7 @@
 
 echo -e "\n[Install Tsurugi Authentication Server]"
 
-JETTY_VERSION="12.0.25"
+JETTY_VERSION="12.0.41"
 
 _SCRIPTS_DIR=$(cd "$(dirname $0)" && pwd)
 JETTY_HOME="${TG_INSTALL_DIR}/lib/jetty"
