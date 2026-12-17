@@ -16,7 +16,6 @@ dnf install -y \
  gcc-toolset-13-libatomic-devel \
  gcc-toolset-14-libatomic-devel \
  glog-devel \
- grpc-cli \
  grpc-devel \
  grpc-plugins \
  icu \
@@ -30,7 +29,6 @@ dnf install -y \
  openssl \
  protobuf-devel \
  tbb-devel \
- uuid-devel \
  which
 
 dnf install -y https://packages.apache.org/artifactory/arrow/almalinux/"$(cut -d: -f5 /etc/system-release-cpe | cut -d. -f1)"/apache-arrow-release-latest.rpm

@@ -19,7 +19,6 @@ apt-get install -y -V \
  libboost-container-dev \
  libboost-filesystem-dev \
  libboost-regex-dev \
- libboost-serialization-dev \
  libboost-stacktrace-dev \
  libboost-system-dev \
  libboost-thread-dev \
@@ -30,9 +29,7 @@ apt-get install -y -V \
  libicu-dev \
  libjemalloc-dev \
  libjwt-dev \
- libmsgpack-dev \
  libnuma-dev \
- libpq-dev \
  libprotobuf-dev \
  libssl-dev \
  libtbb-dev \
@@ -43,8 +40,7 @@ apt-get install -y -V \
  pkg-config \
  protobuf-compiler \
  protobuf-compiler-grpc \
- ninja-build \
- uuid-dev
+ ninja-build
 
 apt-get install -y -V '^libmpdec\+\+-dev$' || true
 apt-get install -y -V libmpdec-dev || true
