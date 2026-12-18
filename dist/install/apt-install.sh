@@ -17,6 +17,7 @@ apt-get install -y -V \
  flex \
  libabsl-dev \
  libboost-container-dev \
+ libboost-context-dev \
  libboost-filesystem-dev \
  libboost-regex-dev \
  libboost-stacktrace-dev \
