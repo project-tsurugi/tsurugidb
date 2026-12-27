@@ -312,8 +312,6 @@ CC_EXCEPTION (SQL-04000: serialization failed transaction:TID-000000000000003b s
       [WHERE <value-expression>]
       [GROUP BY <value-expression> [, ...]]
       [HAVING <value-expression>]
-      [ORDER BY <order-by-element> [, ...]]
-      [LIMIT <integer>]
   SELECT <select-element> [, ...]
   WITH <query-name> AS ( <query-expression> ) [, ...] <query-expression>
   TABLE <declared-relation-name>
@@ -321,6 +319,8 @@ CC_EXCEPTION (SQL-04000: serialization failed transaction:TID-000000000000003b s
   <query-expression> UNION [<set-quantifier>] <query-expression>
   <query-expression> EXCEPT [DISTINCT] <query-expression>
   <query-expression> INTERSECT [DISTINCT] <query-expression>
+  <query-expression> ORDER BY <order-by-element> [, ...] [LIMIT <integer>]
+  <query-expression> LIMIT <integer>
   ( <query-expression> )
 
 <set-quantifier>:
@@ -366,6 +366,11 @@ CC_EXCEPTION (SQL-04000: serialization failed transaction:TID-000000000000003b s
 * A `SELECT` statement without `FROM` clause performs as if it had `FROM` provides a single row without any columns
   * e.g., `SELECT 1` just returns a single row with column value `1`.
   * In this form, `SELECT *` is not allowed because there is no column to select.
+* `ORDER BY` and `LIMIT` after `UNION`, `EXCEPT`, or `INTERSECT` apply to the whole result, not only to the last operand
+  * To apply them to an individual operand, enclose it in parentheses (e.g., `(SELECT a FROM t ORDER BY a LIMIT 1) UNION ALL SELECT a FROM u`)
+* A column name in `<order-by-element>` refers to the column of the query result with that name, including one given by `AS`
+  * e.g., `SELECT b, COUNT(*) AS n FROM t GROUP BY b ORDER BY n`
+  * After an individual `SELECT`, if there is no such column in the result, or if the name is qualified (e.g., `t.a`), it refers to a column of the relations in the `FROM` clause
 * The `APPLY` is a relational operator for calling table-valued functions
   * `APPLY` is an extended syntax specific to Tsurugi and is not included in the SQL standard (borrowed from T-SQL dialects)
     * In standard SQL, the equivalent syntax for `FROM <left-hand-side> APPLY <user-defined-function> AS <relation-name>` would be:
@@ -406,7 +411,11 @@ Limitation:
     * simple `CASE` expressions (e.g., `CASE a WHEN 1 THEN ... END`)
     * `NULLIF` (e.g., `NULLIF(a, 0)`)
   * This can be worked around by computing the expression as a column of a derived table in the `FROM` clause (e.g., `SELECT g, COUNT(*) FROM (SELECT CASE a WHEN 1 THEN 'one' ELSE 'other' END AS g FROM t) AS q GROUP BY g`)
+* An `<order-by-element>` cannot be a literal; column positions are not supported, so `ORDER BY 1` is rejected
+* In `ORDER BY` after an individual `SELECT`, a column name given by `AS` cannot be used as a part of an expression (e.g., `SELECT a AS x FROM t ORDER BY x + 1`)
+  * The names in such an expression always refer to the columns of the relations in the `FROM` clause
 * A `<query-expression>` with `WITH` cannot be an operand of `UNION`, `EXCEPT`, or `INTERSECT`, even if it is enclosed in parentheses
+  * It also cannot be followed by `ORDER BY` or `LIMIT` if it is enclosed in parentheses (e.g., `(WITH ...) LIMIT 1`)
 
 ## Value expressions
 
