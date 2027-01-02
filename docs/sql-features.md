@@ -1176,6 +1176,22 @@ When performing arithmetic operations or comparisons between two different types
 | one of `INT`/`BIGINT` and one of `REAL`/`DOUBLE` | `DOUBLE` |
 | `DECIMAL` and one of `REAL`/`DOUBLE`  | `DOUBLE` |
 
+----
+note:
+
+When tables are searched by primary or index keys, binary promotion is also performed between the type of the key column and the type of the value to compare. However, in this release, such searches are not available for some combinations of types.
+
+With the following combinations, the comparison still works, but the primary or index key is not used to search the table:
+
+| type of key column | type of value to compare |
+| --- | --- |
+| one of `INT`/`BIGINT` | one of `DECIMAL`/`REAL`/`DOUBLE` |
+| `DECIMAL` | one of `INT`/`BIGINT`/`REAL`/`DOUBLE` |
+| one of `REAL`/`DOUBLE` | `DECIMAL` |
+
+Conditions with these combinations may result in a full table scan in the worst case.
+Explicitly casting the value to the type of the key column may avoid this (e.g., `WHERE k = CAST(10 AS DECIMAL(5,2))` for a `DECIMAL(5,2)` key column `k`). Note that the cast may round the value, and then change the result of the comparison.
+
 ##### Assignment Conversions
 
 When an assignment is made by INSERT/UPDATE statements, etc., the source type is converted to the destination type as long as the precision is not lost. The following is a list of possible assignment source and destination types.
@@ -1188,12 +1204,3 @@ When an assignment is made by INSERT/UPDATE statements, etc., the source type is
 remark: REAL/DOUBLE to INT/BIGINT/DECIMAL conversions are not performed.
 
 If safe conversion is not possible, for example, values that cannot be stored in the destination type will result in a conversion error at runtime.
-
-###### Special case of assignment Conversions
-
-Additionally to assignment by INSERT/UPDATE statements, assignment conversions are also performed when execution plan conducts point read or range scan targeting to tables/indices. The values given for the search condition of point read or range scan will be converted to the type of index/table key columns. Same rule on source/destination types as above apply to this case.
-
-----
-note:
-
-In this release, the assignment conversion for point read/range scan does not yet support conversion from DECIMAL to REAL/DOUBLE. So searching REAL/DOUBLE columns with DECIMAL values can result in runtime error. Casting the DECIMAL values works around the problem. This will be fixed in a future release.
